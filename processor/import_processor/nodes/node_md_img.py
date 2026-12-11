@@ -105,6 +105,7 @@ def step_3_image_summary(image_info_list, root_folder: str) -> Dict[str, str]:
 @step_log("step_4_upload_images_get_url")
 def step_4_upload_images_get_url(image_info_list, stem: str) -> Dict[str, str]:
     minio_client = get_minio_client()
+    
     prefix = f"{minio_config.minio_img_dir}/{stem}/"  # 开头不带 /
 
     # 先清掉这个文件以前上传过的图片，避免旧图残留
