@@ -19,8 +19,10 @@ def node_entry(state: ImportGraphState) -> ImportGraphState:
         path = state["local_file_path"]
         if path.endswith(".pdf"):
             state["is_pdf_read_enabled"] = True
+            state["pdf_path"] = path  # 新增：交给 pdf 转换节点
         elif path.endswith(".md"):
             state["is_md_read_enabled"] = True
+            state["md_path"] = path  # 新增：交给后面的节点
 
     return state
 if __name__ == '__main__':

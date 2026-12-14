@@ -29,7 +29,9 @@ def node_pdf_to_md(state: ImportGraphState) -> ImportGraphState:
 
 @step_log("step_1_validate_and_get_data")
 def step_1_validate_and_get_data(state) -> Tuple[Path, Path]:
+
     pdf_path = state.get("pdf_path")
+
     if not pdf_path:
         raise ValueError("pdf_path 为空，无法读取文件")
     local_dir = state.get("local_dir")
