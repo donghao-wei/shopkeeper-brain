@@ -5,18 +5,32 @@ from typing import Any
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from common.logging.logger import logger, node_log, step_log
 from processor.import_processor.state import ImportGraphState
+from utils.task_utils import add_running_task, add_done_task
 CHUNK_MAX_SIZE = 1000   # 合并后的上限
 CHUNK_SIZE = 600        # 超过它就切
 CHUNK_OVERLAP = 50      # 相邻小块重叠字符数
 CHUNK_MIN = 400         # 小于等于它，才尝试合并
 @node_log("node_document_split")
 def node_document_split(state: ImportGraphState) -> ImportGraphState:
+    """
+    节点: 文档切分 (node_document_split)
+    为什么叫这个名字: 将长文档切分成小的 Chunks (切片) 以便检索。
+    """
+    # 1. 进行任务和日志处理
+    add_running_task(state['task_id'], 'node_document_split')
+    # 2. 获取并校验参数
     md_content, file_title, md_path = step_1_validate_get_data(state)
+    # 3. 根据语义(标题进行内容的切割)
     chunks = step_2_split_document_by_title(md_content, file_title)
+    # 4. 进行chunks的精细切割(切+合)
     chunks = step_3_refine_split_and_merge_chunks(chunks)
+    # 5. 补充parent_title和part属性
     step_4_padding_chunks_metadata(chunks)
+    # 6. 备份chunks的内容
     step_5_backup_chunks_json(chunks, md_path)
+    # 7. 更新state
     state["chunks"] = chunks
+    add_done_task(state['task_id'], 'node_document_split')
     return state
 @step_log("step_1_validate_get_data")
 def step_1_validate_get_data(state) -> tuple[str, str, str]:
@@ -180,4 +194,3 @@ if __name__ == "__main__":
     print("共切出", len(result["chunks"]), "块")
     for c in result["chunks"][:5]:
         print(len(c["content"]), "|", c["title"])
-        
