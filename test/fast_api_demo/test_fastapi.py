@@ -1,57 +1,99 @@
-"""
-该案例演示了fastapi开发相关的知识点
-fastapi
-    是一个web开发框架，主要用于发开基于python语言的web服务(接口)
-    uvicron
-        web服务器  可以将开发好的web应用程序部署到服务区上
-    开发最简单的fastapi应用
-    #参数传递方式
-        请求参数
-            接口地址？参数名1=参数值1&参数名2-参数值2
-            要求：处理函数的形参和请求中携带的参数名一致
-
-        路径参数
-            接口地址/参数1/参数2
-            要求：处理函数的形参和占位符一致
-            @app.get("/login/{aa}/{bb}")
-            def login(aa:str,bb:str):
-                return {"username":aa,"password":bb}
-        请求体参数
-            场景：
-                参数安全性要求较高
-                参数内容较大
-                传递二进制数据
-                结构化数据
-            在fastapi中，只有post和put支持请求体参数
-            class User(BaseModel):
-                username: str
-                password: str
-            @app.get("/login/{aa}/{bb}")
-            def login(user:User):
-                return {"username":user.username,"password":user.password}
-            fastapi
-            响应纯文本
-                return "文本"等价于return PlainTextResponse(conten='这是纯文本响应'，status_code=200)
-                @app.get("/login")
-                def login():
-                    return "aaa":"hahaha"
-
-"""
-#同步代表一步一步执行，异步代表同时执行
 import uvicorn
 from fastapi import FastAPI
-from openai import BaseModel
 
-#创建fastapi应用实例
-app=FastAPI()
-#通过装饰器拦截请求 |||对外暴露接口访问路径
-class User(BaseModel):
-    username: str
-    password: str
-@app.get("/login/{aa}/{bb}")
-def login(user:User):
-    return {"username":user.username,"password":user.password}
-#部署fastapi引用到uvicorn服务器
-if __name__=="__main__":
-    uvicorn.run(app,host="0.0.0.0",port=8000)#限制接收数据的网卡
+# app = FastAPI()
+#
+# # 访问 http://127.0.0.1:8000/
+# @app.get("/")
+# async def root():
+#     return {"message": "Hello World"}
+#
+# # 访问 http://127.0.0.1:8000/items/5?q=somequery
+# # item_id: 路径参数 (自动转为 int)
+# # q: 查询参数 (可选，默认 None)
+# @app.get("/items/{item_id}")
+# async def read_item(item_id: int, q: str | None = None):
+#     return {"item_id": item_id, "q": q}
+#
+# # 接收? skip=? & limit = ?
+# @app.get("/items/")
+# def read_item(skip: int = 0, limit: int = 10):
+#     return {"skip": skip, "limit": limit}
+#
+# # 展示如何定义数据结构，FastAPI 会自动进行类型检查和错误提示。
+# from pydantic import BaseModel
+#
+# # 定义数据模型
+# class Item(BaseModel):
+#     name: str
+#     price: float
+#     is_offer: bool = None
+#
+# # 使用 Header 和 Cookie 类型注解获取请求头和 Cookie 数据。
+# # POST 请求接收 JSON 数据
+# @app.post("/items/")
+# def create_item(item: Item):
+#     # item 已经是验证过的 Item 对象
+#     # 如果客户端传来的 price 是字符串 "abc"，FastAPI 会自动报错
+#     return {"item_name": item.name, "item_price": item.price}
+# 路由处理函数返回一个 Pydantic 模型实例，FastAPI 将自动将其转换为 JSON 格式，并作为响应发送给客户端：
+# 路由处理函数返回一个 Pydantic 模型实例，FastAPI 将自动将其转换为 JSON 格式，并作为响应发送给客户端：
 
+# 路由处理函数返回一个 Pydantic 模型实例，FastAPI 将自动将其转换为 JSON 格式，并作为响应发送给客户端：
+#使用 RedirectResponse 实现重定向，将客户端重定向到 /items/ 路由。
+# from fastapi.responses import RedirectResponse
+#
+#
+# from fastapi import HTTPException
+# from langgraph_sdk.schema import Item
+#
+# app = FastAPI()
+# @app.post("/items/return")
+# def create_item(item: Item):
+#     return item
+# @app.get("/redirect")
+# def redirect():
+#     return RedirectResponse(url="/items/")
+#
+# #使用 HTTPException 抛出异常，返回自定义的状态码和详细信息。
+# #以下实例在 item_id 为 42 会返回 404 状态码：
+# @app.get("/items/{item_id}")
+# def read_item(item_id: int):
+#     if item_id == 42:
+#         raise HTTPException(status_code=404, detail="Item not found")
+#     return {"item_id": item_id}
+# from fastapi.responses import JSONResponse
+# app=FastAPI()
+# @app.get("/api/user")
+# def get_user():
+#     # 等价于直接 return {"name": "张三", "age": 20}（FastAPI 自动转 JSONResponse）
+#     return JSONResponse(
+#         content={"name": "张三", "age": 20},
+#         status_code=200,  # 可选，默认 200
+#         headers={"X-Custom-Header": "custom-value"}  # 可选，自定义响应头
+#     )
+# from fastapi.responses import StreamingResponse
+# import asyncio
+# app = FastAPI()
+# async def generate_stream():
+#     # 模拟流式输出（逐字返回）
+#     words = ["你", "好", "，", "这", "是", "流", "式", "响", "应"]
+#     for word in words:
+#         await asyncio.sleep(0.5)#睡0.5秒
+#         yield word.encode("utf-8")  # 流式输出需返回字节流
+#
+# @app.get("/stream")
+# async def stream_response():
+#     return StreamingResponse(generate_stream(), media_type="text/event-stream")
+from fastapi.responses import Response
+app = FastAPI()
+@app.get("/custom")
+def custom_response():
+    # 返回二进制数据，指定自定义 MIME 类型
+    return Response(
+        content=b"custom binary data",
+        media_type="application/octet-stream",
+        status_code=200
+    )
+if __name__ == "__main__":
+    uvicorn.run(app, host="127.0.0.1", port=8000)
