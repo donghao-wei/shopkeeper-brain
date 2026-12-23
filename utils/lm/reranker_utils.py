@@ -1,8 +1,6 @@
 from FlagEmbedding import FlagReranker
 from common.config.reranker_config import reranker_config
-
 _reranker_model = None
-
 def get_reranker_model():
     global _reranker_model  
     if _reranker_model is None:
@@ -12,7 +10,6 @@ def get_reranker_model():
             use_fp16=reranker_config.bge_reranker_fp16
         )
     return _reranker_model
-
 def compute_token_number( content: str):
     """
       计算字符串对应的token的数量

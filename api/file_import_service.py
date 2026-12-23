@@ -21,7 +21,7 @@ from utils.task_utils import (
 )
 
 app = FastAPI(title="import service", description="掌柜智库导入服务")
-
+#跨域访问
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],

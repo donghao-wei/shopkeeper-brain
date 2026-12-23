@@ -105,7 +105,7 @@
         .status-processing { background-color: #3498db; }
         .status-completed { background-color: #2ecc71; }
         .status-error { background-color: #e74c3c; }
-        
+
         /* 简单的进度条 */
         .progress-bar-container {
             width: 100%;
@@ -148,7 +148,7 @@
 
 <div class="container">
     <h1>📄 知识库文件导入</h1>
-    
+
     <div class="upload-area" id="dropZone" onclick="document.getElementById('fileInput').click()">
         <div class="upload-icon">☁️</div>
         <p>点击或拖拽文件到此处 (PDF/MD)</p>
@@ -164,7 +164,7 @@
     const dropZone = document.getElementById('dropZone');
     const fileInput = document.getElementById('fileInput');
     const fileList = document.getElementById('fileList');
-    
+
     // 默认走导入服务同源地址；如你把页面单独打开（file://），回退到导入服务默认端口。
     const API_BASE = location.origin.startsWith('http') ? location.origin : 'http://127.0.0.1:8000';
 
@@ -245,7 +245,7 @@
             });
 
             if (!response.ok) throw new Error('Upload failed');
-            
+
             const result = await response.json();
             const taskId = result.task_ids[0]; // 假设一次传一个或取第一个
 
@@ -316,7 +316,7 @@
     function pollStatus(taskId, itemEl) {
         const statusBadge = itemEl.querySelector('.status-badge');
         const progressBar = itemEl.querySelector('.progress-bar');
-        
+
         const interval = setInterval(async () => {
             try {
                 const res = await fetch(`${API_BASE}/status/${taskId}`);
@@ -324,7 +324,7 @@
 
                 // 渲染日志（done/running）
                 renderLogs(itemEl, data.done_list, data.running_list);
-                
+
                 if (data.status === 'completed') {
                     statusBadge.textContent = '已完成';
                     statusBadge.className = 'status-badge status-completed';

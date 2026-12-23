@@ -1,3 +1,10 @@
+"""
+SSE工具层：管理消息队列，并把队列里的消息按SSE格式推给前端
+整体分工：
+    生产者:后台线程里的检索图,通过push_to_session往队列放消息
+    消费者:sse_generator，从队列取消息，yield给前端
+    队列:每个session_id一条，互不干扰
+"""
 import json
 import queue
 import asyncio
