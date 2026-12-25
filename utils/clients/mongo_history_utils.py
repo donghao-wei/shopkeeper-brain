@@ -67,6 +67,20 @@ def clear_history(session_id: str) -> int:
     except Exception as e:
         logger.error(f"Error clearing history: {e}")
         return 0
+def get_history_for_page(session_id: str, limit: int = 50) -> List[Dict[str, Any]]:
+    """给页面恢复用：取最近 limit 条，按旧到新返回，去掉 _id"""
+    try:
+        coll = get_history_mongo_tool().chat_message
+        messages = list(
+            coll.find({"session_id": session_id}, {"_id": 0})
+            .sort("ts", -1)
+            .limit(limit)
+        )
+        messages.reverse()
+        return messages
+    except Exception as e:
+        logger.error(f"Error getting page history: {e}")
+        return []
 def update_message_item_names(ids: List[str], item_names: List[str]) -> int:
     """批量给一批记录补上商品名。"""
     try:
@@ -84,7 +98,10 @@ if __name__ == "__main__":
     save_chat_message(sid, "user", "你好")
     save_chat_message(sid, "assistant", "你好，有什么可以帮你？")
     save_chat_message(sid, "user", "这个万用表怎么换电池？", item_names=["混合万用表"])
+    page_msgs = get_history_for_page(sid)
+    print("页面用的：", len(page_msgs), page_msgs[0])
     messages = get_recent_messages(sid, limit=5)
     print(f"查到 {len(messages)} 条")
+
     for m in messages:
         print(m["role"], "：", m["text"])

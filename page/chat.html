@@ -540,7 +540,7 @@ textarea::placeholder{color:#3d5870}
       const res = await fetch(BASE + "/history/" + encodeURIComponent(sessionId) + "?limit=50");
       if (!res.ok) return;
       const data = await res.json();
-      let items = data.items || [];
+      let items = data.messages || data.items || [];
       if (!items.length) return;
       items = items.slice().sort((a, b) => (a.ts > b.ts ? 1 : a.ts < b.ts ? -1 : 0));
       hideEmpty();

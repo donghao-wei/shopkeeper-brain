@@ -1,4 +1,4 @@
-
+from utils.clients.mongo_history_utils import get_history_for_page, clear_history
 import uuid
 import uvicorn
 from fastapi import FastAPI, BackgroundTasks, HTTPException, Request
@@ -101,7 +101,18 @@ def stream(session_id: str, request: Request):
 def health():
     """健康检查。前端用它判断API：已连接."""
     return {"ok": True}
+@app.get("/history/{session_id}")
+def get_history_api(session_id: str):
+    """页面恢复：返回这个会话的历史消息"""
+    messages = get_history_for_page(session_id)
+    return {"session_id": session_id, "messages": messages}
 
+
+@app.delete("/history/{session_id}")
+def clear_history_api(session_id: str):
+    """清空：删除这个会话的全部记录"""
+    deleted = clear_history(session_id)
+    return {"session_id": session_id, "deleted": deleted}
 
 if __name__ == "__main__":
     uvicorn.run(app, host="127.0.0.1", port=8001)
